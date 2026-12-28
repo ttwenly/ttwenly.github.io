@@ -275,9 +275,9 @@ body.celebrated { background: radial-gradient(ellipse at 50% 40%, #fffaf1 12%,#f
 .welcome-phrase.is-visible { animation: phrase-drift 3s ease-in-out both; }
 @keyframes phrase-drift {
   0% { opacity: 0; transform: translateY(7px); }
-  16%, 76% { opacity: .92; transform: translateY(0); }
+  16%, 76% { opacity: .52; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .welcome-phrase.is-visible { animation: none !important; opacity: .92; transform: none; }
+  .welcome-phrase.is-visible { animation: none !important; opacity: .52; transform: none; }
 }
