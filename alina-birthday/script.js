@@ -29,17 +29,69 @@
     if (focus) focusHeading(next);
   }
 
-  $('no').addEventListener('click', () => {
+  // The playful secondary button dodges every attempt, including a touch on iOS.
+  const noButton = $('no');
+  noButton.style.position = 'relative';
+  noButton.style.zIndex = '2';
+  noButton.style.transition = 'transform .2s cubic-bezier(.2,.8,.25,1)';
+  $('yes').style.position = 'relative';
+  $('yes').style.zIndex = '3';
+
+  function dodgeNo(event) {
     if (state !== 'welcome') return;
-    noClicks++;
-    if (noClicks === 1) {
-      $('no').classList.add('no-nudge');
-      $('no-message').textContent = 'Хорошо, сюрприз никуда не денется ♡';
-    } else {
-      $('no').classList.remove('no-nudge');
-      $('no-message').textContent = 'Можешь посмотреть, когда захочешь.';
-    }
+    event.preventDefault();
+
+    const rect = noButton.getBoundingClientRect();
+    // Read the current interpolated translation, so rapid taps do not accumulate errors.
+    const matrix = window.getComputedStyle(noButton).transform;
+    const values = matrix === 'none' ? [] : matrix.slice(matrix.indexOf('(') + 1, -1).split(',').map(Number);
+    const tx = values.length === 16 ? values[12] : (values[4] || 0);
+    const ty = values.length === 16 ? values[13] : (values[5] || 0);
+    const baseX = rect.left - tx;
+    const baseY = rect.top - ty;
+    const viewport = window.visualViewport;
+    const pad = window.getComputedStyle(story);
+    const edge = name => Math.max(18, parseFloat(pad[name]) || 0);
+    const left = (viewport ? viewport.offsetLeft : 0) + edge('paddingLeft');
+    const top = (viewport ? viewport.offsetTop : 0) + edge('paddingTop');
+    const right = (viewport ? viewport.offsetLeft + viewport.width : window.innerWidth) - edge('paddingRight') - rect.width;
+    const bottom = (viewport ? viewport.offsetTop + viewport.height : window.innerHeight) - edge('paddingBottom') - rect.height;
+    if (right < left || bottom < top) return;
+
+    const cx = (left + right) / 2;
+    const cy = (top + bottom) / 2;
+    const blocked = [
+      $('yes').getBoundingClientRect(),
+      $('welcome-title').getBoundingClientRect(),
+      scenes.welcome.querySelector('.subtitle').getBoundingClientRect()
+    ];
+    const overlaps = (x, y, other, gap = 9) =>
+      x < other.right + gap && x + rect.width > other.left - gap &&
+      y < other.bottom + gap && y + rect.height > other.top - gap;
+    const points = [[left,cy],[right,top],[cx,bottom],[left,top],[right,cy],[left,bottom],[cx,top],[right,bottom]];
+    const candidates = points.filter(([x,y]) =>
+      Math.hypot(x - rect.left, y - rect.top) > Math.min(90, (right-left)/2) &&
+      !blocked.some(other => overlaps(x,y,other)) &&
+      !(Number.isFinite(event.clientX) && event.clientX >= x-5 && event.clientX <= x+rect.width+5 &&
+        event.clientY >= y-5 && event.clientY <= y+rect.height+5)
+    );
+    if (!candidates.length) return;
+    // Rotate through safe positions in different directions.
+    const [x,y] = candidates[noClicks++ % candidates.length];
+    noButton.style.transform = 'translate3d(' + (x-baseX) + 'px,' + (y-baseY) + 'px,0)';
+  }
+
+  if (window.PointerEvent) noButton.addEventListener('pointerdown', dodgeNo);
+  noButton.addEventListener('click', event => {
+    // Keyboard activation and older touch browsers also get the playful effect.
+    if (!window.PointerEvent || event.detail === 0) dodgeNo(event);
+    else event.preventDefault();
   });
+  const resetNoPosition = () => {
+    if (state === 'welcome') noButton.style.transform = '';
+  };
+  window.addEventListener('resize', resetNoPosition);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resetNoPosition);
 
   $('yes').addEventListener('click', async () => {
     if (state !== 'welcome') return;
