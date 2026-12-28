@@ -171,3 +171,55 @@ body.celebrated { background: radial-gradient(ellipse at 50% 40%, #fffaf1 12%,#f
   *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
   .secondary.no-nudge { transform: none; }.confetti { display: none; }
 }
+
+/* A small illustrated companion, separate from all story controls. */
+.cat-widget {
+  position: fixed; z-index: 3; right: 18px; bottom: 16px;
+  right: calc(18px + env(safe-area-inset-right,0px));
+  bottom: calc(16px + env(safe-area-inset-bottom,0px));
+  display: flex; flex-direction: column; align-items: flex-end;
+  max-width: calc(100% - 36px); pointer-events: none;
+}
+.cat-button {
+  position: relative; width: 94px; height: 94px; flex: 0 0 auto;
+  padding: 0; border: 1px solid transparent; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 65%,#f7cbdc80,transparent 68%);
+  pointer-events: auto; transition: transform .22s var(--ease);
+}
+.cat-button img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 5px #7542552b); }
+.cat-button:active { transform: scale(.94); }
+.cat-button.petted img { animation: cat-purr .4s var(--ease) both; }
+@keyframes cat-purr { 0%,100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-5px) rotate(-5deg) scale(1.04); } 70% { transform: rotate(3deg); } }
+.cat-spark { position: absolute; right: 2px; top: 4px; font: 24px var(--serif); color: var(--rose); opacity: 0; pointer-events: none; }
+.cat-button.petted .cat-spark { animation: cat-heart .85s ease-out both; }
+@keyframes cat-heart { 0% { opacity: 0; transform: translateY(5px) scale(.65); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-31px) scale(1.15); } }
+.cat-bubble {
+  position: relative; max-width: min(195px, calc(100vw - 44px)); min-height: 0;
+  margin-bottom: 6px; padding: 11px 14px; border: 1px solid #dfafbf; border-radius: 16px 16px 5px 16px;
+  background: #fffcf6; color: var(--deep-rose); font-size: .92rem; line-height: 1.4;
+  box-shadow: 0 5px 20px #a34d6b21; text-align: center;
+  opacity: 0; visibility: hidden; transform: translateY(5px) scale(.97);
+  transform-origin: bottom right; transition: opacity .2s,transform .2s,visibility .2s;
+}
+.cat-bubble:not(:empty)::after { content:""; position:absolute; bottom:-6px; right:21px; width:10px; height:10px; border-right:1px solid #dfafbf; border-bottom:1px solid #dfafbf; background:#fffcf6; transform:rotate(45deg); }
+.cat-bubble.speaking { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+@media (max-width: 600px) {
+  .cat-widget { right: 10px; bottom: 10px; right: calc(10px + env(safe-area-inset-right,0px)); bottom: calc(10px + env(safe-area-inset-bottom,0px)); }
+  .cat-button { width: 73px; height: 73px; }
+  .story:not([data-state="reading"]):not([data-state="finishing"]) {
+    padding-bottom: 95px; padding-bottom: calc(95px + env(safe-area-inset-bottom,0px));
+  }
+  /* When the letter is long, give it the full width and keep the pet beside
+     its bottom, instead of putting a fixed control over the text. */
+  .story[data-state="reading"], .story[data-state="finishing"] { min-height: 0; }
+  .story[data-state="reading"] ~ .cat-widget, .story[data-state="finishing"] ~ .cat-widget {
+    position: relative; right: auto; bottom: auto; margin: 0 10px 10px auto;
+    margin-right: calc(10px + env(safe-area-inset-right,0px));
+    margin-bottom: calc(10px + env(safe-area-inset-bottom,0px));
+    width: max-content; max-width: calc(100% - 20px);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .cat-button { width: 68px; height: 68px; }
+  .story[data-state="reading"] ~ .cat-widget, .story[data-state="finishing"] ~ .cat-widget { position: relative; right: auto; bottom: auto; margin: 0 16px 12px auto; width: max-content; }
+}
