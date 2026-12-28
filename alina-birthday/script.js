@@ -64,6 +64,7 @@
       $('yes').getBoundingClientRect(),
       $('welcome-title').getBoundingClientRect(),
       scenes.welcome.querySelector('.subtitle').getBoundingClientRect(),
+      ...($('music-toggle') ? [$('music-toggle').getBoundingClientRect()] : []),
       ...($('cat-button') ? [$('cat-button').getBoundingClientRect()] : []),
       ...($('cat-bubble') && $('cat-bubble').classList.contains('speaking') ? [$('cat-bubble').getBoundingClientRect()] : [])
     ];
@@ -117,6 +118,72 @@
       catButton.classList.remove('petted');
     }, 4100);
   });
+  }
+
+
+  // Start only from a real gesture: iOS Safari blocks autoplay with sound.
+  const music = $('background-music');
+  const musicToggle = $('music-toggle');
+  if (music && musicToggle) {
+    let requested = false;
+    let autoAttempted = false;
+    let musicRequest = 0;
+    try { music.volume = .38; } catch (_) {}
+    function updateMusic() {
+      const active = requested && !music.paused && !music.ended;
+      musicToggle.classList.toggle('is-on', active);
+      musicToggle.classList.toggle('is-loading', requested && !active);
+      // While loading, the same button cancels the pending play.
+      const label = requested ? 'Выключить музыку' : 'Включить музыку';
+      musicToggle.setAttribute('aria-pressed', String(requested));
+      musicToggle.setAttribute('aria-label', label);
+      musicToggle.title = label;
+    }
+    function stopMusic() {
+      requested = false;
+      musicRequest++;
+      music.pause();
+      updateMusic();
+    }
+    function startMusic(automatic = false) {
+      if (requested) return;
+      requested = true;
+      const attempt = ++musicRequest;
+      updateMusic();
+      try {
+        const playback = music.play();
+        if (playback && typeof playback.catch === 'function') playback.catch(() => {
+          if (attempt !== musicRequest) return;
+          requested = false;
+          if (automatic) autoAttempted = false;
+          updateMusic();
+        });
+      } catch (_) {
+        if (attempt === musicRequest) { requested = false; if (automatic) autoAttempted = false; updateMusic(); }
+      }
+    }
+    musicToggle.addEventListener('click', () => {
+      autoAttempted = true;
+      if (requested) stopMusic(); else startMusic();
+    });
+    document.addEventListener('click', event => {
+      if (autoAttempted || musicToggle.contains(event.target)) return;
+      autoAttempted = true;
+      startMusic(true);
+    }, true);
+    // Touch pointerup is a trusted activation even if the playful No moved.
+    document.addEventListener('pointerup', event => {
+      if (event.pointerType === 'touch' && !autoAttempted && !musicToggle.contains(event.target)) {
+        autoAttempted = true;
+        startMusic(true);
+      }
+    }, true);
+    music.addEventListener('play', updateMusic);
+    music.addEventListener('playing', updateMusic);
+    music.addEventListener('pause', () => { if (music.paused) requested = false; updateMusic(); });
+    music.addEventListener('waiting', updateMusic);
+    music.addEventListener('error', () => { requested = false; updateMusic(); });
+    updateMusic();
   }
 
   $('yes').addEventListener('click', async () => {

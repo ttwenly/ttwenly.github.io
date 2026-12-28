@@ -223,3 +223,32 @@ body.celebrated { background: radial-gradient(ellipse at 50% 40%, #fffaf1 12%,#f
   .cat-button { width: 68px; height: 68px; }
   .story[data-state="reading"] ~ .cat-widget, .story[data-state="finishing"] ~ .cat-widget { position: relative; right: auto; bottom: auto; margin: 0 16px 12px auto; width: max-content; }
 }
+
+/* Music remains controllable from every scene. */
+.music-toggle {
+  position: fixed; z-index: 4; top: 13px; right: 15px;
+  top: calc(13px + env(safe-area-inset-top,0px));
+  right: calc(15px + env(safe-area-inset-right,0px));
+  display: grid; place-items: center; width: 47px; height: 47px;
+  border: 1px solid #e0b5c1; border-radius: 50%; padding: 0;
+  background: #fffaf4; color: var(--deep-rose);
+  box-shadow: 0 4px 15px #a34d6b1e; transition: transform .18s var(--ease),background .18s,box-shadow .18s;
+}
+.music-toggle svg { width: 26px; height: 26px; overflow: visible; }
+.music-toggle:active { transform: scale(.91); }
+.music-toggle .sound-wave,.music-toggle .sound-slash { transition: opacity .2s ease,transform .2s var(--ease); transform-origin: center; }
+.music-toggle .sound-wave { opacity: 0; transform: scale(.75); }
+.music-toggle.is-on { background: #f8e3e9; box-shadow: 0 4px 17px #a34d6b2b; }
+.music-toggle.is-on .sound-slash { opacity: 0; transform: scale(.65); }
+.music-toggle.is-on .sound-wave { opacity: 1; transform: scale(1); }
+.music-toggle.is-on .wave-one { animation: sound-wave 1.5s ease-in-out infinite; }
+.music-toggle.is-on .wave-two { animation: sound-wave 1.5s .22s ease-in-out infinite; }
+.music-toggle.is-loading { opacity: .65; }
+@keyframes sound-wave { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+@media (max-width: 600px), (max-height: 500px) {
+  .story { padding-top: 66px; padding-top: calc(66px + env(safe-area-inset-top,0px)); }
+  .music-toggle { top: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top,0px)); right: calc(10px + env(safe-area-inset-right,0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-toggle .sound-wave { animation: none !important; }
+}
