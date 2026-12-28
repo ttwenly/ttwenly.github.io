@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8e7e9">
+  <meta name="color-scheme" content="light">
+  <title>С днём рождения, Алина! ♡</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <span class="orb orb-one"></span><span class="orb orb-two"></span>
+    <span class="float f1">♡</span><span class="float f2">✧</span>
+    <span class="float f3">♡</span><span class="float f4">✦</span>
+    <span class="float f5">♡</span><span class="float f6">✧</span>
+    <span class="float f7">✦</span><span class="float f8">♡</span>
+  </div>
+  <main class="story" id="story" data-state="welcome">
+    <section class="scene welcome" id="welcome" aria-labelledby="welcome-title">
+      <div class="hero-ornament" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="medallion">
+          <svg viewBox="0 0 100 100" fill="none"><path d="M50 77S17 57 17 35c0-12 9-19 19-19 7 0 12 4 14 10 3-6 8-10 15-10 10 0 18 7 18 19 0 22-33 42-33 42Z" fill="#c97891" stroke="#a75b76" stroke-width="1.5"/><path d="M26 35c0-7 5-12 11-12" stroke="#f9dce2" stroke-width="3" stroke-linecap="round"/></svg>
+        </div>
+        <span class="ornament-star s1">✦</span><span class="ornament-star s2">✧</span>
+        <span class="ornament-star s3">✦</span>
+      </div>
+      <div class="flourish" aria-hidden="true"><span></span> ♡ <span></span></div>
+      <h1 id="welcome-title" tabindex="-1">С днём рождения,<br><em>Алина! ♡</em></h1>
+      <p class="subtitle">Сегодня для тебя кое-что особенное…</p>
+      <div class="welcome-actions">
+        <button class="primary" id="yes" type="button">Да, посмотреть ♡</button>
+        <button class="secondary" id="no" type="button">Нет</button>
+      </div>
+      <p class="playful-message" id="no-message" aria-live="polite"></p>
+    </section>
+
+    <section class="scene envelope-scene" id="envelope-scene" aria-labelledby="envelope-title" hidden>
+      <div class="scene-heading">
+        <div class="flourish" aria-hidden="true"><span></span> ♡ <span></span></div>
+        <h2 id="envelope-title" tabindex="-1">Кажется, для тебя<br>кое-что приготовлено…</h2>
+      </div>
+      <div class="envelope-stage" id="envelope-stage">
+        <div class="stage-sparkle es1" aria-hidden="true">✧</div><div class="stage-sparkle es2" aria-hidden="true">✦</div>
+        <div class="envelope" id="envelope">
+          <div class="env-shadow" aria-hidden="true"></div>
+          <div class="env-back" aria-hidden="true"></div>
+          <div class="env-lining" aria-hidden="true"></div>
+          <button class="letter-preview" id="letter-preview" type="button" aria-label="Прочитать письмо" disabled>
+            <span class="preview-fold" aria-hidden="true"></span>
+            <span class="preview-border" aria-hidden="true"></span>
+            <span class="preview-heart" aria-hidden="true">♡</span>
+            <span class="preview-recipient">Для Алины</span>
+            <span class="preview-lines" aria-hidden="true"></span>
+          </button>
+          <div class="env-front" aria-hidden="true">
+            <span class="env-left"></span><span class="env-right"></span><span class="env-bottom"></span>
+          </div>
+          <div class="env-flap" aria-hidden="true"><span class="flap-outside"></span><span class="flap-inside"></span></div>
+          <div class="seal" aria-hidden="true">♥</div>
+          <button class="envelope-hit" id="open-envelope" type="button" aria-label="Открыть конверт"></button>
+        </div>
+      </div>
+      <div class="envelope-caption" id="envelope-caption">
+        <p>Это маленький сюрприз от меня 🤍</p>
+        <button class="hint-button" id="open-hint" type="button">Нажми на конверт, чтобы открыть</button>
+      </div>
+      <div class="envelope-caption ready-caption" id="ready-caption" hidden>
+        <p>Тут кое-что написано специально для тебя…</p>
+        <button class="primary" id="read-letter" type="button">Прочитать письмо ♡</button>
+      </div>
+    </section>
+
+    <section class="scene reading-scene" id="reading" aria-labelledby="letter-title" hidden>
+      <article class="paper">
+        <div class="paper-corner tl" aria-hidden="true">✧</div><div class="paper-corner tr" aria-hidden="true">✧</div>
+        <div class="paper-corner bl" aria-hidden="true">✧</div><div class="paper-corner br" aria-hidden="true">✧</div>
+        <div class="paper-heart" aria-hidden="true">♡</div>
+        <h2 id="letter-title" tabindex="-1" class="reveal">С днём рождения!</h2>
+        <div class="paper-rule reveal" aria-hidden="true"><span></span> ✦ <span></span></div>
+        <div class="letter-text">
+          <p class="reveal">Желаю тебе всего самого светлого.</p>
+          <p class="reveal">Я очень рад, что мы познакомились. Ты правда дорога мне. И я бы хотел, чтобы в твоей жизни было больше спокойствия и радости.</p>
+          <p class="reveal">Пусть этот год принесёт тебе силы, тёплые моменты и что-то очень хорошее.</p>
+          <p class="reveal important">Ты важна для меня.</p>
+        </div>
+        <p class="signature reveal">С теплом 🤍</p>
+        <div class="paper-end reveal"><button class="primary finish" id="finish" type="button" disabled>Завершить ♡</button></div>
+      </article>
+    </section>
+
+    <section class="scene final-scene" id="final" aria-labelledby="final-title" hidden>
+      <div class="final-ornament" aria-hidden="true"><span>✧</span><span class="final-heart">♡</span><span>✦</span></div>
+      <h2 id="final-title" tabindex="-1">С днём рождения,<br><em>Алина!</em></h2>
+      <p class="subtitle">Пусть впереди будет как можно больше поводов улыбаться 🤍</p>
+      <div class="flourish" aria-hidden="true"><span></span> ♡ <span></span></div>
+      <p class="final-signature">От человека, который очень тобой дорожит.</p>
+    </section>
+  </main>
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+  <noscript><div class="noscript-message">Чтобы открыть письмо, включи JavaScript в настройках браузера.</div></noscript>
+</body>
+</html>
