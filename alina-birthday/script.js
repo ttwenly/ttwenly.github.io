@@ -102,7 +102,7 @@
   if (catButton && catBubble) {
   let catLine = 0;
   let catTimer;
-  const catPhrases = ['С днём рождения, мяу!', 'Мяу, я тебя люблю!', 'Мяу, погладь меня!'];
+  const catPhrases = ["С днём рождения, мяу!","Мяу, я тебя люблю!","Мяу, погладь меня!","Мур-мур, держи мою лапку!","Мяу, ты самая чудесная!","Обнимаю тебя лапками ♡","Мяу, лови кошачий поцелуй!","Мурр, сегодня все звёздочки для тебя!","Мяу, желаю много вкусняшек!","Мяу, пусть у тебя всё будет хорошо!"];
   catButton.addEventListener('click', () => {
     const phrase = catPhrases[catLine];
     catLine = (catLine + 1) % catPhrases.length;
