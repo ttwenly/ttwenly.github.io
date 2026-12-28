@@ -63,7 +63,9 @@
     const blocked = [
       $('yes').getBoundingClientRect(),
       $('welcome-title').getBoundingClientRect(),
-      scenes.welcome.querySelector('.subtitle').getBoundingClientRect()
+      scenes.welcome.querySelector('.subtitle').getBoundingClientRect(),
+      ...($('cat-button') ? [$('cat-button').getBoundingClientRect()] : []),
+      ...($('cat-bubble') && $('cat-bubble').classList.contains('speaking') ? [$('cat-bubble').getBoundingClientRect()] : [])
     ];
     const overlaps = (x, y, other, gap = 9) =>
       x < other.right + gap && x + rect.width > other.left - gap &&
@@ -92,6 +94,59 @@
   };
   window.addEventListener('resize', resetNoPosition);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', resetNoPosition);
+
+
+  // Each tap advances the conversation, independently of the birthday scene.
+  const catButton = $('cat-button');
+  const catBubble = $('cat-bubble');
+  if (catButton && catBubble) {
+  let catLine = 0;
+  let catTimer;
+  const catPhrases = ['С днём рождения, мяу!', 'Мяу, я тебя люблю!', 'Мяу, погладь меня!'];
+  // Native Russian voices, when present on the device; never use a network TTS API.
+  let localRussianVoice = null;
+  const findCatVoice = () => {
+    if (!window.speechSynthesis) return;
+    try {
+      localRussianVoice = window.speechSynthesis.getVoices().find(voice =>
+        /^ru(?:[-_]|$)/i.test(voice.lang) && voice.localService
+      ) || null;
+    } catch (_) { localRussianVoice = null; }
+  };
+  findCatVoice();
+  if (window.speechSynthesis && typeof window.speechSynthesis.addEventListener === 'function')
+    window.speechSynthesis.addEventListener('voiceschanged', findCatVoice);
+
+  function sayCatPhrase(phrase) {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+    try {
+      findCatVoice();
+      if (!localRussianVoice) return;
+      window.speechSynthesis.cancel();
+      const utterance = new window.SpeechSynthesisUtterance(phrase);
+      utterance.voice = localRussianVoice;
+      utterance.lang = 'ru-RU';
+      utterance.rate = .92;
+      utterance.pitch = 1.30;
+      window.speechSynthesis.speak(utterance);
+    } catch (_) { /* The text bubble remains available on every device. */ }
+  }
+  catButton.addEventListener('click', () => {
+    const phrase = catPhrases[catLine];
+    catLine = (catLine + 1) % catPhrases.length;
+    catBubble.textContent = phrase;
+    catBubble.classList.add('speaking');
+    catButton.classList.remove('petted');
+    void catButton.offsetWidth;
+    catButton.classList.add('petted');
+    sayCatPhrase(phrase);
+    window.clearTimeout(catTimer);
+    catTimer = window.setTimeout(() => {
+      catBubble.classList.remove('speaking');
+      catButton.classList.remove('petted');
+    }, 4100);
+  });
+  }
 
   $('yes').addEventListener('click', async () => {
     if (state !== 'welcome') return;
