@@ -255,3 +255,29 @@ body.celebrated { background: radial-gradient(ellipse at 50% 40%, #fffaf1 12%,#f
 @media (prefers-reduced-motion: reduce) {
   .music-toggle .sound-wave { animation: none !important; }
 }
+
+
+/* Little personal phrases: text only and never a touch target. */
+.welcome-phrases {
+  position: fixed; z-index: 1; inset: 16px; overflow: hidden;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  pointer-events: none; -webkit-user-select: none; user-select: none;
+}
+.welcome-phrase {
+  position: absolute; display: block; width: max-content; max-width: min(220px, 44vw);
+  font: 400 clamp(1rem, 3.9vw, 1.28rem)/1.25 var(--serif);
+  color: #92526b; text-align: center; overflow-wrap: anywhere;
+  opacity: 0; pointer-events: none;
+}
+.welcome-phrase.is-visible { animation: phrase-drift 3s ease-in-out both; }
+@keyframes phrase-drift {
+  0% { opacity: 0; transform: translateY(7px); }
+  16%, 76% { opacity: .92; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-phrase.is-visible { animation: none !important; opacity: .92; transform: none; }
+}

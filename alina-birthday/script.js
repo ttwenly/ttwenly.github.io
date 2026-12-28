@@ -12,6 +12,7 @@
   const setState = next => {
     state = next;
     story.dataset.state = next;
+    if (next !== 'welcome') stopWelcomePhrases();
   };
   const pause = ms => new Promise(resolve => window.setTimeout(resolve, motionPreference.matches ? 10 : ms));
   const focusHeading = scene => {
@@ -28,6 +29,94 @@
     window.scrollTo(0, 0);
     if (focus) focusHeading(next);
   }
+
+  // One phrase at a time, measured against the actual visible interactive elements.
+  const phraseLayer = $('welcome-phrases');
+  const phraseElement = $('welcome-phrase');
+  const phrases = ['дап', 'дэ', 'халасо', 'утииии', 'бедненький', '((((', '))))',
+    'сам че думаешь', 'ни', 'цц ц цц', 'смущаешь', 'атстанььь)', 'курить хачу',
+    'аааоаоаоаоа', 'к тебе хочу', 'я скучаю', 'ацо', 'милашка', 'ну цооо', 'пакажии'];
+  let phraseBag = [], lastPhrase = '', lastPosition = null;
+  let phraseStart, phraseTicker, phraseGuard;
+  const phraseObstacles = () => Array.from(document.querySelectorAll(
+    '#welcome .hero-ornament, #welcome .flourish, #welcome-title, #welcome .subtitle, #yes, #no, #music-toggle, #cat-button, #cat-bubble.speaking'
+  )).map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
+  function nextPhrase() {
+    if (!phraseBag.length) {
+      phraseBag = phrases.slice();
+      for (let i = phraseBag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [phraseBag[i], phraseBag[j]] = [phraseBag[j], phraseBag[i]];
+      }
+      if (phraseBag[phraseBag.length - 1] === lastPhrase)
+        [phraseBag[0], phraseBag[phraseBag.length - 1]] = [phraseBag[phraseBag.length - 1], phraseBag[0]];
+    }
+    lastPhrase = phraseBag.pop();
+    return lastPhrase;
+  }
+  const phraseFits = (r, obstacles, gap = 12) => !obstacles.some(o =>
+    r.left < o.right + gap && r.right > o.left - gap &&
+    r.top < o.bottom + gap && r.bottom > o.top - gap);
+  function phraseBounds() {
+    const b = phraseLayer.getBoundingClientRect();
+    const v = window.visualViewport;
+    return { left: Math.max(b.left, v ? v.offsetLeft + 12 : b.left),
+      right: Math.min(b.right, v ? v.offsetLeft + v.width - 12 : b.right),
+      top: Math.max(b.top, v ? v.offsetTop + 12 : b.top),
+      bottom: Math.min(b.bottom, v ? v.offsetTop + v.height - 12 : b.bottom), origin: b };
+  }
+  function showWelcomePhrase() {
+    if (state !== 'welcome' || document.hidden) return;
+    phraseElement.classList.remove('is-visible');
+    phraseElement.textContent = nextPhrase();
+    const { width, height } = phraseElement.getBoundingClientRect();
+    const b = phraseBounds(), obstacles = phraseObstacles();
+    const minX = b.left + 3, maxX = b.right - width - 3;
+    const minY = b.top + 9, maxY = b.bottom - height - 9;
+    if (maxX < minX || maxY < minY || !width || !height) return;
+    const candidates = [];
+    // Random coordinates plus a grid fallback for very narrow or short displays.
+    function consider(x, y) {
+      const r = { left: x, right: x + width, top: y - 5, bottom: y + height + 8 };
+      if (phraseFits(r, obstacles)) candidates.push({ x, y });
+    }
+    for (let i = 0; i < 90; i++)
+      consider(minX + Math.random() * (maxX - minX), minY + Math.random() * (maxY - minY));
+    if (!candidates.length)
+      for (let y = minY; y <= maxY + .01; y += 12)
+        for (let x = minX; x <= maxX + .01; x += 12) consider(x, y);
+    if (!candidates.length) { consider(minX, maxY); consider(maxX, minY); consider(maxX, maxY); }
+    if (!candidates.length) return;
+    const different = lastPosition && candidates.filter(p => Math.hypot(p.x - lastPosition.x, p.y - lastPosition.y) > 65);
+    const pool = different && different.length ? different : candidates;
+    const pos = pool[Math.floor(Math.random() * pool.length)];
+    lastPosition = pos;
+    phraseElement.style.left = (pos.x - b.origin.left) + 'px';
+    phraseElement.style.top = (pos.y - b.origin.top) + 'px';
+    void phraseElement.offsetWidth;
+    phraseElement.classList.add('is-visible');
+  }
+  function guardWelcomePhrase() {
+    if (!phraseElement.classList.contains('is-visible')) return;
+    const r = phraseElement.getBoundingClientRect(), b = phraseBounds();
+    // The No button can move and the cat can open a bubble. Hide rather than cover either.
+    if (!phraseFits(r, phraseObstacles(), 5) ||
+        r.left < b.left || r.right > b.right || r.top < b.top || r.bottom > b.bottom)
+      phraseElement.classList.remove('is-visible');
+  }
+  function stopWelcomePhrases() {
+    window.clearTimeout(phraseStart);
+    window.clearInterval(phraseTicker);
+    window.clearInterval(phraseGuard);
+    phraseLayer.hidden = true;
+    phraseElement.classList.remove('is-visible');
+  }
+  phraseStart = window.setTimeout(() => {
+    if (state !== 'welcome') return;
+    showWelcomePhrase();
+    phraseTicker = window.setInterval(showWelcomePhrase, 3000);
+    phraseGuard = window.setInterval(guardWelcomePhrase, 100);
+  }, 700);
 
   // The playful secondary button dodges every attempt, including a touch on iOS.
   const noButton = $('no');
