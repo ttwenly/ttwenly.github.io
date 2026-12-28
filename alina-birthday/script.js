@@ -125,6 +125,16 @@
   const music = $('background-music');
   const musicToggle = $('music-toggle');
   if (music && musicToggle) {
+    // Pick one local track per page load, avoiding immediate repeats when storage is available.
+    const tracks = ['./music.m4a', './music/non-stop.m4a', './music/strip-club.m4a',
+      './music/kiss-me.m4a', './music/contract.m4a', './music/lullaby.m4a'];
+    const lastTrackKey = 'alina-birthday.last-track';
+    let lastTrack = null;
+    try { lastTrack = localStorage.getItem(lastTrackKey); } catch (_) {}
+    const choices = tracks.filter(track => track !== lastTrack);
+    const selectedTrack = choices[Math.floor(Math.random() * choices.length)];
+    music.src = selectedTrack;
+    try { localStorage.setItem(lastTrackKey, selectedTrack); } catch (_) {}
     let requested = false;
     let autoAttempted = false;
     let musicRequest = 0;
