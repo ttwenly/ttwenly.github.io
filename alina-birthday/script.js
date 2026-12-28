@@ -263,6 +263,10 @@
     window.setTimeout(() => { container.replaceChildren(); }, 6500);
   }
 
+  $('final-heart').addEventListener('click', () => {
+    $('final-heart').setAttribute('aria-pressed', 'true');
+  });
+
   $('finish').addEventListener('click', async () => {
     if (state !== 'reading' || $('finish').disabled) return;
     setState('finishing');

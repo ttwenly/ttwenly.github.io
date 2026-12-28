@@ -143,7 +143,10 @@ h1 em, .final-scene h2 em { color: var(--rose); font-weight: 400; }
 .reveal { opacity: 0; transform: translateY(8px); visibility: hidden; }
 .reveal.visible { opacity: 1; transform: translateY(0); visibility: visible; transition: opacity .65s ease, transform .65s var(--ease); }
 .final-ornament { display: flex; align-items: center; justify-content: center; gap: 20px; font: 27px var(--serif); color: var(--gold); margin-bottom: 30px; }
-.final-heart { display: grid; place-items: center; width: 112px; height: 112px; color: var(--rose); font-size: 83px; background: radial-gradient(circle,#fffbf8,#f8dce5); box-shadow: 0 0 55px #d98ca879, inset 0 0 0 5px #fff5f1; border-radius: 50%; border: 1px solid #e5b6c4; animation: heartbeat 1.8s ease-in-out 2; }
+.final-heart { display: grid; place-items: center; padding: 0; width: 112px; height: 112px; color: var(--rose); font-size: 83px; background: radial-gradient(circle,#fffbf8,#f8dce5); box-shadow: 0 0 55px #d98ca879, inset 0 0 0 5px #fff5f1; border-radius: 50%; border: 1px solid #e5b6c4; animation: heartbeat 1.8s ease-in-out 2; }
+.final-heart svg { display: block; width: 72%; height: 72%; overflow: visible; }
+.final-heart path { fill: transparent; stroke: currentColor; stroke-width: 4.4; stroke-linejoin: round; transition: fill .22s ease; }
+.final-heart[aria-pressed="true"] path { fill: #d33148; }
 @keyframes heartbeat { 0%,100% { transform: scale(1); } 35% { transform: scale(1.07); } 60% { transform: scale(1); } }
 .final-scene .flourish { margin-top: 28px; margin-bottom: 13px; }
 .final-signature { font: italic 1.06rem/1.5 var(--serif); color: var(--muted); max-width: 300px; margin: auto; }
